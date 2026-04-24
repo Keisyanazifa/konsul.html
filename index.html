@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Keisya Nazifa</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="icon" href="https://img.icons8.com/fluency/48/cherry-blossoms.png" type="image/x-icon">
+
+    <style>
+        :root {
+            --pink-primary: #ec4899;
+            --pink-light: #fdf2f8;
+            --pink-soft: #ffe4ec;
+            --text-dark: #333;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--pink-soft), var(--pink-light));
+            color: var(--text-dark);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* NAVBAR */
+        nav {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        nav a {
+            margin: 0 15px;
+            cursor: pointer;
+            color: var(--pink-primary);
+            text-decoration: none;
+            font-weight: 600;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        nav a::after {
+            content: "";
+            position: absolute;
+            width: 0%; height: 2px;
+            background: var(--pink-primary);
+            left: 0; bottom: -5px;
+            transition: 0.3s;
+        }
+
+        nav a:hover::after, nav a.active::after { width: 100%; }
+
+        /* PAGE SYSTEM */
+        .page {
+            display: none;
+            padding: 40px 20px;
+            text-align: center;
+            min-height: 80vh;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeInSlide 0.6s ease forwards;
+        }
+
+        @keyframes fadeInSlide {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* HERO SECTION */
+        .hero-img {
+            width: 180px; height: 180px;
+            object-fit: cover; border-radius: 50%;
+            border: 5px solid white;
+            box-shadow: 0 0 25px rgba(249, 168, 212, 0.7);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        h1 { color: var(--pink-primary); margin-top: 20px; }
+        .typing::after { content: "|"; animation: blink 0.7s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* CARDS */
+        .card {
+            background: white; padding: 30px;
+            border-radius: 25px; max-width: 800px;
+            margin: 20px auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            opacity: 0; transform: translateY(20px);
+            transition: 0.6s all ease;
+        }
+
+        .card.show { opacity: 1; transform: translateY(0); }
+        .divider { width: 80px; height: 4px; background: var(--pink-primary); margin: 10px auto 25px; border-radius: 10px; }
+
+        /* SKILLS */
+        .skill-container { text-align: left; max-width: 500px; margin: auto; }
+        .skill-bar { background: #f0f0f0; border-radius: 20px; margin-bottom: 15px; overflow: hidden; }
+        .skill-fill { 
+            background: linear-gradient(90deg, #ec4899, #f472b6); 
+            padding: 8px; color: white; font-size: 12px; text-align: right;
+            width: 0%; transition: 2s width ease-in-out;
+        }
+
+        /* PROJECTS */
+        .project-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+        .project-card {
+            background: white; padding: 25px; border-radius: 20px;
+            width: 280px; transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-bottom: 4px solid transparent;
+            cursor: pointer;
+        }
+        .project-card:hover { transform: translateY(-10px); border-bottom: 4px solid var(--pink-primary); }
+
+        /* CONTACT FORM */
+        .contact-form { text-align: left; max-width: 500px; margin: auto; }
+        .contact-form input, .contact-form textarea {
+            width: 100%; padding: 12px; margin-bottom: 15px;
+            border: 1px solid #ffe4ec; border-radius: 10px;
+            font-family: inherit; box-sizing: border-box;
+        }
+        .btn-send {
+            background: var(--pink-primary); color: white; border: none;
+            padding: 12px 25px; border-radius: 25px; font-weight: 600;
+            cursor: pointer; transition: 0.3s; width: 100%;
+        }
+        .btn-send:hover { background: #db2777; transform: scale(1.02); }
+
+        /* MODAL PROJECT */
+        .modal {
+            display: none; position: fixed; z-index: 2000;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(5px);
+            justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: white; padding: 30px; border-radius: 20px;
+            max-width: 500px; width: 90%; position: relative; text-align: left;
+        }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 25px; cursor: pointer; color: var(--pink-primary); }
+
+        /* GALLERY & LIGHTBOX */
+        .img-gallery { width: 100%; height: 150px; object-fit: cover; border-radius: 15px; transition: 0.4s; cursor: zoom-in; }
+        .lightbox { display: none; position: fixed; z-index: 1000; width: 100%; height: 100%; background: rgba(0,0,0,0.9); top: 0; left: 0; justify-content: center; align-items: center; }
+        .lightbox:target { display: flex; }
+        .lightbox img { max-width: 90%; max-height: 80%; border-radius: 10px; border: 3px solid white; }
+        .close-btn { position: absolute; top: 20px; right: 30px; color: white; font-size: 40px; text-decoration: none; }
+        .foto-sekolah { width: 100%; max-width: 350px; height: 200px; object-fit: cover; border-radius: 15px; margin: 15px 0; cursor: zoom-in; }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <a onclick="showPage('home', this)" class="active">Home</a>
+    <a onclick="showPage('about', this)">About</a>
+    <a onclick="showPage('edu', this)">Pendidikan</a>
+    <a onclick="showPage('project', this)">Project</a>
+    <a onclick="showPage('gallery', this)">Gallery</a>
+    <a onclick="showPage('contact', this)">Contact</a>
+</nav>
+
+<div id="home" class="page active">
+    <img src="foto.jpg" class="hero-img" alt="Foto Keisya">
+    <h1>Keisya Nazifa</h1>
+    <p id="typewriter" class="typing" style="color:#db2777; font-weight: 600; min-height: 1.2em;"></p>
+    <div class="card show">
+        <p>"Mengubah ide menjadi baris kode yang estetik dan fungsional."</p>
+    </div>
+</div>
+
+<div id="about" class="page">
+    <div class="card">
+        <h2>🌸 Tentang Aku</h2>
+        <div class="divider"></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; text-align: left; background: #fff5f8; padding: 20px; border-radius: 15px; margin-bottom: 30px; border: 1px dashed #f9a8d4;">
+            <div>
+                <p><strong>🎂 Lahir:</strong> 06 Maret 2007</p>
+                <p><strong>📍 Alamat:</strong> Mee Panyang Busu</p>
+            </div>
+            <div>
+                <p><strong>✨ Agama:</strong> Islam</p>
+                <p><strong>👩‍🎓 Status:</strong> Mahasiswa Aktif</p>
+            </div>
+        </div>
+        <div style="text-align: left; line-height: 1.8; margin-bottom: 30px;">
+            <p>Halo! Aku <strong>Keisya</strong>. Saat ini aku lagi fokus mendalami dunia Teknik Informatika. Selain di depan laptop, aku aktif di <strong>Sanggar Tari</strong>. Dan buat mood booster, aku fans berat <strong>Haechan (NCT)</strong> dan <strong>Lisa (Blackpink)</strong>! 💚💖</p>
+        </div>
+        <h3 style="color: var(--pink-primary);">🛠️ Skills</h3>
+        <div class="skill-container">
+            <span class="skill-label">HTML (90%)</span>
+            <div class="skill-bar"><div class="skill-fill" data-width="90%"></div></div>
+            <span class="skill-label">CSS (85%)</span>
+            <div class="skill-bar"><div class="skill-fill" data-width="85%"></div></div>
+            <span class="skill-label">PHP & MySQL (75%)</span>
+            <div class="skill-bar"><div class="skill-fill" data-width="75%"></div></div>
+        </div>
+    </div>
+</div>
+
+<div id="edu" class="page">
+    <div class="card">
+        <h2>🎓 Riwayat Pendidikan</h2>
+        <div class="divider"></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; text-align: left;">
+            <div class="edu-item">
+                <h3 style="color: var(--pink-primary);">🏫 SD Negeri MNS Peureulak</h3>
+                <a href="#img1"><img src="sdn.jpg" class="foto-sekolah"></a>
+                <p>📅 2012 - 2018 | Peureulak, Aceh</p>
+            </div>
+            <div class="edu-item">
+                <h3 style="color: var(--pink-primary);">🏫 SMP Negeri 2 Peukan Baro</h3>
+                <a href="#img2"><img src="smpdua.jpg" class="foto-sekolah"></a>
+                <p>📅 2018 - 2021 | Peukan Baro, Aceh</p>
+            </div>
+            <div class="edu-item">
+                <h3 style="color: var(--pink-primary);">🏫 SMA Negeri 1 Peukan Baro</h3>
+                <a href="#img3"><img src="sman.jpg" class="foto-sekolah"></a>
+                <p>📅 2021 - 2024 | Peukan Baro, Aceh</p>
+            </div>
+            <div class="edu-item">
+                <h3 style="color: var(--pink-primary);">🏫 Universitas Jabal Ghafur</h3>
+                <a href="#img4"><img src="leguna.jpg" class="foto-sekolah"></a>
+                <p>📅 2024 - Sekarang | Sigli, Aceh</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="project" class="page">
+    <div class="card">
+        <h2>💻 My Projects</h2>
+        <div class="divider"></div>
+        <div class="project-grid">
+            <div class="project-card" onclick="openModal('keina')">
+                <span style="font-size: 40px;">💄</span>
+                <h3>Keina Beauty</h3>
+                <p>Landing page layanan kecantikan yang elegan.</p>
+                <small style="color: var(--pink-primary)">Klik untuk detail →</small>
+            </div>
+            <div class="project-card" onclick="openModal('konsul')">
+                <span style="font-size: 40px;">🏥</span>
+                <h3>Konsul Sehat</h3>
+                <p>Sistem konsultasi kesehatan berbasis web.</p>
+                <small style="color: var(--pink-primary)">Klik untuk detail →</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="projectModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle" style="color: var(--pink-primary)"></h2>
+        <div class="divider" style="margin: 10px 0;"></div>
+        <p id="modalDesc"></p>
+        <p><strong>Teknologi:</strong> <span id="modalTech"></span></p>
+    </div>
+</div>
+
+<div id="gallery" class="page">
+    <div class="card">
+        <h2>✨ My Moments</h2>
+        <div class="divider"></div>
+        <details open style="margin-bottom: 15px; text-align: left; background: #fff5f8; padding: 15px; border-radius: 15px;">
+            <summary style="font-weight: bold; color: #ec4899; cursor: pointer;">▶ 💚 K-Pop (11 Foto)</summary>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 15px;">
+                <img src="https://i.pinimg.com/736x/eb/e4/b3/ebe4b36277d74d818c71da618f968267.jpg" class="img-gallery">
+                <img src="https://i.pinimg.com/736x/e7/75/9d/e7759d9bff716c0b5b64ab57d5615dc1.jpg" class="img-gallery">
+                <img src="https://i.pinimg.com/736x/ec/4a/e2/ec4ae2700f7197842c77a43c6ca02009.jpg" class="img-gallery">
+                <img src="https://i.pinimg.com/736x/3e/90/d7/3e90d79d7f4cf7ca323bd5fb132680b5.jpg" class="img-gallery">
+                <img src="https://i.pinimg.com/736x/18/e2/5d/18e25db9735ecede3b243eedf8a4e4f3.jpg" class="img-gallery">
+                <img src="https://i.pinimg.com/736x/06/e9/ae/06e9aedcf6f91eb5bca54ab214c86a77.jpg" class="img-gallery">
+                <img src="https://i.pinimg.com/736x/bc/07/aa/bc07aa436c55b3431928c96015c04e46.jpg" class="img-gallery">
+                <img src="https://i.pinimg.com/736x/f2/56/07/f256070e41dcffe91eef56121e4ad934.jpg" class="img-gallery">
+                <img src="https://i.pinimg.com/736x/88/09/3b/88093bce4808cb55bd3e34a0fea04255.jpg" class="img-gallery">
+                <img src="https://i.pinimg.com/1200x/70/96/30/7096305bdb1dcf69d443b36eca016a80.jpg" class="img-gallery">
+                <img src="https://i.pinimg.com/736x/82/1a/9e/821a9e43c4d810904c181a8c27af5cbe.jpg" class="img-gallery">
+            </div>
+        </details>
+        <details style="margin-bottom: 15px; text-align: left; background: #fff5f8; padding: 15px; border-radius: 15px;">
+            <summary style="font-weight: bold; color: #ec4899; cursor: pointer;">▶ 🌊 Healing Time</summary>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 15px;">
+                <img src="https://i.ibb.co.com/dsk3SXXG/Whats-App-Image-2026-04-23-at-23-14-45.jpg" class="img-gallery">        
+                <img src="https://i.ibb.co.com/GQyyY7HL/Whats-App-Image-2026-04-23-at-23-14-42.jpg" class="img-gallery">
+                <img src="https://i.ibb.co.com/Y7b8n9g5/Whats-App-Image-2026-04-23-at-23-14-46-3.jpg" class="img-gallery">
+            </div>
+        </details>
+        <details style="margin-bottom: 15px; text-align: left; background: #fff5f8; padding: 15px; border-radius: 15px;">
+            <summary style="font-weight: bold; color: #ec4899; cursor: pointer;">▶ 💃 Sanggar Tari</summary>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 15px;">
+                <img src="https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?q=80&w=300" class="img-gallery">
+                <img src="https://images.unsplash.com/photo-1547153760-18fc86324498?q=80&w=300" class="img-gallery">
+            </div>
+        </details>
+    </div>
+</div>
+
+<div id="contact" class="page">
+    <div class="card">
+        <h2>📩 Let's Connect!</h2>
+        <div class="divider"></div>
+        
+        <div class="contact-form">
+            <p style="font-size: 0.9rem; margin-bottom: 15px; color: #666;">Kirim pesan langsung ke WhatsApp aku ya ✨</p>
+            <input type="text" id="contactName" placeholder="Nama Kamu" required>
+            <textarea id="contactMessage" rows="4" placeholder="Halo Keisya, aku mau tanya tentang..." required></textarea>
+            <button type="button" class="btn-send" onclick="sendToWA()">
+                <img src="https://img.icons8.com/color/24/whatsapp--v1.png" style="vertical-align: middle; margin-right: 8px;"> Kirim via WhatsApp
+            </button>
+        </div>
+
+       <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+    <a href="mailto:Kaisyacekli@gmail.com" class="social-link" style="display: flex; align-items: center; gap: 8px;">
+        <img src="https://img.icons8.com/fluency/32/gmail-new.png" alt="Gmail">
+        <span>Gmail</span>
+    </a>
+
+    <a href="https://instagram.com/keisya_nazifa" target="_blank" class="social-link" style="display: flex; align-items: center; gap: 8px;">
+        <img src="https://img.icons8.com/fluency/32/instagram-new.png" alt="Instagram">
+        <span>Instagram</span>
+    </a>
+
+    <a href="https://www.tiktok.com/@lifedaisy_blinkeu" target="_blank" class="social-link" style="display: flex; align-items: center; gap: 8px;">
+        <img src="https://img.icons8.com/nolan/32/tiktok.png" alt="TikTok">
+        <span>TikTok</span>
+    </a>
+</div>
+</div>
+
+<script>
+// Fungsi buat kirim ke WA
+function sendToWA() {
+    const name = document.getElementById('contactName').value;
+    const message = document.getElementById('contactMessage').value;
+    
+    // GANTI nomor di bawah dengan nomor WA kamu (pakai kode negara 62)
+    // Contoh: "628227xxxxxx"
+    const phone = "6285260684766"; 
+    
+    if(name.trim() !== "" && message.trim() !== "") {
+        const text = `Halo Keisya!%0A%0A*Nama:* ${name}%0A*Pesan:* ${message}`;
+        const url = `https://wa.me/${phone}?text=${text}`;
+        window.open(url, '_blank');
+    } else {
+        alert("Jangan lupa isi nama dan pesannya dulu ya, beb! ✨");
+    }
+}
+</script>
+
+<div id="img1" class="lightbox"><a href="#edu" class="close-btn">×</a><img src="sdn.jpg"></div>
+<div id="img2" class="lightbox"><a href="#edu" class="close-btn">×</a><img src="smpdua.jpg"></div>
+<div id="img3" class="lightbox"><a href="#edu" class="close-btn">×</a><img src="sman.jpg"></div>
+<div id="img4" class="lightbox"><a href="#edu" class="close-btn">×</a><img src="leguna.jpg"></div>
+
+<footer>
+    <p>© 2026 Keisya Nazifa | Made with ❤️ for a Bright Future</p>
+</footer>
+
+<script>
+    function showPage(pageId, el) {
+        let pages = document.querySelectorAll('.page');
+        let links = document.querySelectorAll('nav a');
+        pages.forEach(p => p.classList.remove('active'));
+        links.forEach(l => l.classList.remove('active'));
+        const targetPage = document.getElementById(pageId);
+        targetPage.classList.add('active');
+        el.classList.add('active');
+        showCards(targetPage);
+        if(pageId === 'about') animateSkills();
+    }
+
+    function showCards(parent) {
+        let cards = parent.querySelectorAll('.card');
+        cards.forEach((card, i) => {
+            card.classList.remove('show');
+            setTimeout(() => { card.classList.add('show'); }, i * 200 + 100);
+        });
+    }
+
+    // Modal Logic
+    const projects = {
+        'keina': {
+            title: 'Keina Beauty',
+            desc: 'Project website landing page untuk layanan kecantikan. Fokus pada desain yang estetik menggunakan CSS modern dan animasi halus.',
+            tech: 'HTML5, CSS3, JavaScript'
+        },
+        'konsul': {
+            title: 'Konsul Sehat',
+            desc: 'Aplikasi web untuk konsultasi medis online. Memiliki fitur chat logic khusus untuk departemen pediatrik dan penyakit dalam.',
+            tech: 'PHP, MySQL, JavaScript, XAMPP'
+        }
+    };
+
+    function openModal(id) {
+        document.getElementById('modalTitle').innerText = projects[id].title;
+        document.getElementById('modalDesc').innerText = projects[id].desc;
+        document.getElementById('modalTech').innerText = projects[id].tech;
+        document.getElementById('projectModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('projectModal').style.display = 'none';
+    }
+
+    // Typewriter
+    const text = "Mahasiswa Informatika | Web Developer";
+    let index = 0;
+    function typeWriter() {
+        if (index < text.length) {
+            document.getElementById("typewriter").innerHTML += text.charAt(index);
+            index++;
+            setTimeout(typeWriter, 100);
+        }
+    }
+
+    function animateSkills() {
+        let skills = document.querySelectorAll('.skill-fill');
+        skills.forEach(skill => { skill.style.width = skill.getAttribute('data-width'); });
+    }
+
+    window.onload = () => {
+        showCards(document.getElementById('home'));
+        typeWriter();
+    };
+
+    // Close modal if clicked outside
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('projectModal')) closeModal();
+    }
+</script>
+
+</body>
+</html>
